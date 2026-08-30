@@ -1,11 +1,22 @@
 package com.rahul.library.strategy;
-import com.rahul.library.model.*;
-import java.util.*;
+import com.rahul.library.model.Book;
+import com.rahul.library.model.Patron;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 /** Recommends unread works by authors previously borrowed by the patron. */
 public final class AuthorRecommendationStrategy implements RecommendationStrategy {
- public List<Book> recommend(Patron p, List<Book> catalog, int limit) {
-  Set<String> history = new HashSet<>(p.borrowingHistory()); Set<String> authors = new HashSet<>();
-  catalog.stream().filter(b -> history.contains(b.isbn())).forEach(b -> authors.add(b.author()));
-  return catalog.stream().filter(b -> authors.contains(b.author()) && !history.contains(b.isbn())).limit(limit).toList();
- }
+    @Override
+    public List<Book> recommend(Patron patron, List<Book> catalog, int limit) {
+        Set<String> history = new HashSet<>(patron.borrowingHistory());
+        Set<String> borrowedAuthors = new HashSet<>();
+        catalog.stream()
+                .filter(book -> history.contains(book.isbn()))
+                .forEach(book -> borrowedAuthors.add(book.author()));
+        return catalog.stream()
+                .filter(book -> borrowedAuthors.contains(book.author()) && !history.contains(book.isbn()))
+                .limit(limit)
+                .toList();
+    }
 }
